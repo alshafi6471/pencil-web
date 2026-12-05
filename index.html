@@ -119,9 +119,10 @@ section{padding-block:clamp(56px,9vw,112px)}
 .shape{width:56px;height:56px;flex:none;display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--ink)}
 .shape svg{width:56px;height:56px;overflow:visible}
 .roll .circ,.roll .hex{will-change:transform}
-/* Scroll-pinned anti-roll overlay; original feature grid dimensions stay unchanged */
-#rollPinnedClone{position:fixed;z-index:30;box-sizing:border-box;pointer-events:none}
-#rollPinnedClone .roll{height:96px}
+/* Hold the complete Architecture scene in place during its scroll sequence */
+.features-sequence{height:220vh;position:relative}
+.features-pin{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+@media (max-width:760px){.features-sequence{height:190vh}.features-pin{justify-content:center}}
 
 /* benchmark */
 .bench{display:grid;gap:14px;max-width:760px}
@@ -367,11 +368,13 @@ pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;background
   </section>
 
   <section id="features">
-    <div class="sec-head">
-      <span class="eyebrow">Architecture</span>
-      <h2>Engineered far beyond reason.</h2>
-    </div>
-    <div class="feats">
+    <div class="features-sequence" id="featuresSequence">
+      <div class="features-pin">
+        <div class="sec-head">
+          <span class="eyebrow">Architecture</span>
+          <h2>Engineered far beyond reason.</h2>
+        </div>
+        <div class="feats">
       <div class="feat wide">
         <span class="k">HEXAGONAL ANTI-ROLL™</span>
         <h3>A circle would have rolled off the desk by now.</h3>
@@ -387,6 +390,8 @@ pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;background
       <div class="feat"><span class="k">FINE-TUNING</span><div class="big">−1 mm</div><p>Each sharpening makes the model smaller and sharper. Distillation, but with shavings.</p></div>
       <div class="feat wide"><span class="k">POWER DRAW</span><h3>0 W. Always on. No tokens billed.</h3><p>Say please and thank you as often as you like. Nothing is listening, and nothing is charging you for it.</p></div>
       <div class="feat"><span class="k">HALLUCINATIONS</span><div class="big">0</div><p>Unless you draw them. Then that's on you.</p></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1030,34 +1035,17 @@ window.HEXO3D = HEXO3D;
     const y = scrollY, dy = y - lastY; lastY = y; travelled += Math.abs(dy); vel += (dy - vel)*.15;
     const vh = innerHeight;
 
-    // Pin a visual copy of the original grid card while its scroll animation runs.
+    // Scrub the anti-roll animation across the full pinned Architecture scene.
     const roll = $('roll');
     if (roll){
-      const card = roll.closest('.feat.wide');
-      const rect = card.getBoundingClientRect();
-      const startAt = vh * .55;
-      const duration = vh * 2.2;
-      const progress = clamp((startAt - rect.top) / duration);
-      let pinned = document.getElementById('rollPinnedClone');
-      if (rect.top <= startAt && rect.top > startAt - duration){
-        if (!pinned){
-          pinned = card.cloneNode(true);
-          pinned.id = 'rollPinnedClone';
-          pinned.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-          const pinTop = Math.min(vh * .25, vh - rect.height - 20);
-          Object.assign(pinned.style, {top: `${Math.max(16,pinTop)}px`, left: `${rect.left}px`, width: `${rect.width}px`});
-          document.body.appendChild(pinned);
-          card.style.visibility = 'hidden';
-        }
-        const e = 1 - Math.pow(1 - progress, 3);
-        const wobble = Math.sin(Math.PI * e);
-        const circle = pinned.querySelector('.circ'), hex = pinned.querySelector('.hex');
-        circle.style.transform = `translateX(${600*e}px) rotate(${900*e}deg)`;
-        hex.style.transform = `translateX(${10*wobble}px) rotate(${30*wobble}deg)`;
-      } else {
-        if (pinned) pinned.remove();
-        card.style.visibility = '';
-      }
+      const sequence = $('featuresSequence');
+      const sr = sequence.getBoundingClientRect();
+      const progress = clamp(-sr.top / (sr.height - vh));
+      const e = 1 - Math.pow(1 - progress, 3);
+      const wobble = Math.sin(Math.PI * e);
+      const circle = roll.querySelector('.circ'), hex = roll.querySelector('.hex');
+      circle.style.transform = `translateX(${600*e}px) rotate(${900*e}deg)`;
+      hex.style.transform = `translateX(${10*wobble}px) rotate(${30*wobble}deg)`;
     }
 
     // odometer: CSS pixels to metres at 96 dpi, against a 56 km context window
