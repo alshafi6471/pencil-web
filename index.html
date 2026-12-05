@@ -1409,7 +1409,11 @@ window.HEXO3D = HEXO3D;
     const pencilH = mobile.matches ? 48 : 58;
     const travel = Math.max(1, innerHeight - pencilH);
     const thumbY = Math.max(0, Math.min(travel, clientY - dragOffset));
-    window.scrollTo({top:(thumbY / travel) * max, behavior:'auto'});
+    const progress = thumbY / travel;
+    const currentY = parseFloat(pencil.style.getPropertyValue('--pencil-y')) || 0;
+    el.classList.toggle('is-erasing', thumbY < currentY);
+    render(progress);
+    window.scrollTo({top:progress * max, behavior:'instant'});
   }
   pencil.addEventListener('pointerdown', function(event){
     if(event.button !== undefined && event.button !== 0) return;
@@ -1444,10 +1448,8 @@ window.HEXO3D = HEXO3D;
       window.scrollTo({top:Math.max(0,Math.min(max,target)),behavior:'smooth'});
     }
   });
-  function update(){
-    raf = 0;
+  function render(progress){
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const progress = Math.min(1, Math.max(0, scrollY / max));
     const h = innerHeight;
     const pencilH = mobile.matches ? 48 : 58;
     const y = Math.max(0, Math.min(h - pencilH, progress * (h - pencilH)));
@@ -1462,6 +1464,11 @@ window.HEXO3D = HEXO3D;
       line.style.setProperty('--footer-overlap',overlap+'px');
     }
     el.classList.toggle('is-ready', max > 80 && h > pencilH + 30);
+  }
+  function update(){
+    raf = 0;
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    render(Math.min(1, Math.max(0, scrollY / max)));
   }
   function request(){ if(!raf) raf = requestAnimationFrame(update); }
   addEventListener('scroll', function(){
