@@ -1031,7 +1031,7 @@ window.HEXO3D = HEXO3D;
     const roll = $('roll');
     if (roll){
       const rr = roll.getBoundingClientRect();
-      const rp = clamp((vh*.88 - rr.top)/(vh*.58));
+      const rp = clamp((vh*.92 - rr.top)/(vh*1.05));
       const e = 1 - Math.pow(1 - rp, 3);
       const wobble = Math.sin(Math.PI * e);
       const circle = roll.querySelector('.circ'), hex = roll.querySelector('.hex');
