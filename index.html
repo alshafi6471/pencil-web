@@ -347,7 +347,10 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   position:absolute; left:9px; top:var(--pencil-y,0px); width:18px; height:58px;
   overflow:visible; filter:drop-shadow(0 2px 2px rgba(20,25,40,.16));
   transform:translate(-20px,-1px) rotate(-45deg); transform-origin:50% 50%; transition:transform .18s ease;
+  pointer-events:auto; cursor:grab; touch-action:none; user-select:none;
 }
+#scrollPencil svg:active{cursor:grabbing}
+#scrollPencil svg:focus-visible{outline:2px solid #D9A900;outline-offset:5px;border-radius:3px}
 #scrollPencil.is-erasing svg{transform:translate(-16px,36px) rotate(35deg)}
 @media(max-width:760px){
   #scrollPencil{right:7px; width:14px}
@@ -1364,7 +1367,7 @@ window.HEXO3D = HEXO3D;
 
 <div id="scrollPencil" aria-hidden="true">
   <div class="drawn-line"></div>
-  <svg viewBox="0 0 18 58" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 18 58" xmlns="http://www.w3.org/2000/svg" role="slider" tabindex="0" aria-label="Page scroll position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <rect x="4.1" y="5" width="9.8" height="43" rx="2" fill="#E6B92F" stroke="#17213A" stroke-width=".8"/>
     <path d="M4.1 9.5h9.8M4.1 43.5h9.8" stroke="#17213A" stroke-opacity=".32" stroke-width=".65"/>
     <path d="M4.1 5V3.2A2.2 2.2 0 0 1 6.3 1h5.4a2.2 2.2 0 0 1 2.2 2.2V5" fill="#D98278" stroke="#17213A" stroke-width=".8"/>
@@ -1399,6 +1402,48 @@ window.HEXO3D = HEXO3D;
   el.style.setProperty('--graphite-light',makeGraphite('rgba(220,224,231,ALPHA)'));
   let raf = 0;
   let lastScrollY = window.scrollY;
+  let dragging = false;
+  let dragOffset = 0;
+  function scrollFromPointer(clientY){
+    const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const pencilH = mobile.matches ? 48 : 58;
+    const travel = Math.max(1, innerHeight - pencilH);
+    const thumbY = Math.max(0, Math.min(travel, clientY - dragOffset));
+    window.scrollTo({top:(thumbY / travel) * max, behavior:'auto'});
+  }
+  pencil.addEventListener('pointerdown', function(event){
+    if(event.button !== undefined && event.button !== 0) return;
+    const rect = pencil.getBoundingClientRect();
+    dragOffset = event.clientY - rect.top;
+    dragging = true;
+    pencil.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  pencil.addEventListener('pointermove', function(event){
+    if(!dragging) return;
+    scrollFromPointer(event.clientY);
+    event.preventDefault();
+  });
+  function stopDragging(){
+    dragging = false;
+  }
+  pencil.addEventListener('pointerup', stopDragging);
+  pencil.addEventListener('pointercancel', stopDragging);
+  pencil.addEventListener('lostpointercapture', stopDragging);
+  pencil.addEventListener('keydown', function(event){
+    const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    let target = null;
+    if(event.key === 'ArrowDown' || event.key === 'ArrowRight') target = scrollY + innerHeight * .08;
+    else if(event.key === 'ArrowUp' || event.key === 'ArrowLeft') target = scrollY - innerHeight * .08;
+    else if(event.key === 'PageDown') target = scrollY + innerHeight * .85;
+    else if(event.key === 'PageUp') target = scrollY - innerHeight * .85;
+    else if(event.key === 'Home') target = 0;
+    else if(event.key === 'End') target = max;
+    if(target !== null){
+      event.preventDefault();
+      window.scrollTo({top:Math.max(0,Math.min(max,target)),behavior:'smooth'});
+    }
+  });
   function update(){
     raf = 0;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -1408,6 +1453,7 @@ window.HEXO3D = HEXO3D;
     const y = Math.max(0, Math.min(h - pencilH, progress * (h - pencilH)));
     pencil.style.setProperty('--pencil-y', y + 'px');
     el.style.setProperty('--pencil-y', y + 'px');
+    pencil.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     const lineHeight=Math.max(0,y+pencilH-10);
     line.style.height=lineHeight+'px';
     if(footer){
