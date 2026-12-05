@@ -328,7 +328,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* Scroll-drawing pencil */
 #scrollPencil{
-  position:fixed; z-index:90; top:0; right:0; width:18px; height:100vh;
+  position:fixed; z-index:90; top:0; right:7px; width:18px; height:100vh;
   pointer-events:none; opacity:0; transition:opacity .35s ease;
 }
 #scrollPencil.is-ready{opacity:1}
@@ -342,7 +342,7 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   transform:translate(-20px,-1px) rotate(-45deg); transform-origin:50% 50%;
 }
 @media(max-width:760px){
-  #scrollPencil{right:0; width:14px}
+  #scrollPencil{right:7px; width:14px}
   #scrollPencil .drawn-line{right:0}
   #scrollPencil svg{left:7px;width:14px;height:48px;transform:translate(-16px,-1px) rotate(-45deg)}
 }
