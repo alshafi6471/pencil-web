@@ -310,20 +310,43 @@ pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;background
 @media(prefers-reduced-motion:reduce){.loader-track span,.loader-pencil{animation:none}.loader-track span{width:100%;transform:none}}
 
 
-/* Scrollbar: slim, minimal ink-on-paper treatment */
+/* Scrollbar: precision ruler rail */
 html{
   scrollbar-width:thin;
-  scrollbar-color:var(--ink-soft) transparent;
+  scrollbar-color:var(--ink) #eee8dc;
 }
-html::-webkit-scrollbar{width:6px}
-html::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar{width:12px}
+html::-webkit-scrollbar-track{
+  background-color:#eee8dc;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 17px,
+    rgba(26,40,71,.18) 17px,
+    rgba(26,40,71,.18) 18px
+  );
+  border-left:1px solid rgba(26,40,71,.14);
+}
 html::-webkit-scrollbar-thumb{
-  background:var(--ink-soft);
-  border:1px solid transparent;
-  background-clip:padding-box;
-  border-radius:999px;
+  min-height:44px;
+  background:linear-gradient(
+    to bottom,
+    var(--yellow-deep) 0 4px,
+    var(--ink) 4px calc(100% - 4px),
+    var(--yellow-deep) calc(100% - 4px)
+  );
+  border:3px solid #eee8dc;
+  border-radius:2px;
 }
-html::-webkit-scrollbar-thumb:hover{background:var(--yellow-deep);background-clip:padding-box}
+html::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(
+    to bottom,
+    var(--yellow) 0 4px,
+    var(--ink-soft) 4px calc(100% - 4px),
+    var(--yellow) calc(100% - 4px)
+  );
+}
+html::-webkit-scrollbar-corner{background:#eee8dc}
 </style>
 </head>
 <body>
