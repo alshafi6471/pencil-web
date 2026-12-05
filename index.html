@@ -119,6 +119,12 @@ section{padding-block:clamp(56px,9vw,112px)}
 .shape{width:56px;height:56px;flex:none;display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--ink)}
 .shape svg{width:56px;height:56px;overflow:visible}
 .roll .circ,.roll .hex{will-change:transform}
+/* Hold the anti-roll scene in place while its scroll animation plays */
+.roll-sequence{height:220vh;position:relative;z-index:1}
+.roll-pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;overflow:hidden;padding:24px 0}
+.roll-panel{width:100%;max-width:760px;margin-inline:auto;box-shadow:6px 6px 0 var(--ink)}
+.roll-panel .roll{height:clamp(96px,18vh,160px)}
+@media (max-width:760px){.roll-sequence{height:190vh}.roll-pin{padding-inline:8px}.roll-panel{padding:22px 18px}}
 
 /* benchmark */
 .bench{display:grid;gap:14px;max-width:760px}
@@ -369,15 +375,20 @@ pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;background
       <h2>Engineered far beyond reason.</h2>
     </div>
     <div class="feats">
-      <div class="feat wide">
-        <span class="k">HEXAGONAL ANTI-ROLL™</span>
-        <h3>A circle would have rolled off the desk by now.</h3>
-        <p>Our researchers removed an infinite number of sides from the cylinder and kept six. Push both and see which one stays.</p>
-        <div class="roll" id="roll">
+    </div>
+    <div class="roll-sequence" id="rollSequence">
+      <div class="roll-pin">
+        <div class="feat wide roll-panel">
+          <span class="k">HEXAGONAL ANTI-ROLL™</span>
+          <h3>A circle would have rolled off the desk by now.</h3>
+          <p>Our researchers removed an infinite number of sides from the cylinder and kept six. Push both and see which one stays.</p>
+          <div class="roll" id="roll">
           <div class="shape circ"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#C9D7E8" stroke="#1A2847" stroke-width="2"/><line x1="28" y1="4" x2="28" y2="28" stroke="#1A2847" stroke-width="2"/></svg></div>
           <div class="shape hex"><svg viewBox="0 0 56 56"><polygon points="28,2 51,15 51,41 28,54 5,41 5,15" transform="rotate(30 28 28)" fill="#F5B800" stroke="#1A2847" stroke-width="2"/></svg></div>
         </div>
       </div>
+    </div>
+    <div class="feats">
       <div class="feat"><span class="k">OPEN WEIGHTS</span><div class="big">6.8 g</div><p>Every gram published. Lift the full model with two fingers.</p></div>
       <div class="feat"><span class="k">CONTEXT WINDOW</span><div class="big">56 km</div><p>Roughly the length of line one pencil can draw. After that, sharpen and keep going.</p></div>
       <div class="feat"><span class="k">MIXTURE OF EXPERTS</span><div class="big">2</div><p>Graphite handles generation. Cedar handles structure. They have never disagreed.</p></div>
@@ -1030,8 +1041,9 @@ window.HEXO3D = HEXO3D;
     // anti-roll: scrub the circle and hexagon movement directly with scroll
     const roll = $('roll');
     if (roll){
-      const rr = roll.getBoundingClientRect();
-      const rp = clamp((vh*.58 - rr.top)/(vh*1.65));
+      const sequence = $('rollSequence');
+      const sr = sequence.getBoundingClientRect();
+      const rp = clamp(-sr.top/(sr.height - vh));
       const e = 1 - Math.pow(1 - rp, 3);
       const wobble = Math.sin(Math.PI * e);
       const circle = roll.querySelector('.circ'), hex = roll.querySelector('.hex');
