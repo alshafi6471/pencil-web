@@ -333,12 +333,15 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 #scrollPencil.is-ready{opacity:1}
 #scrollPencil .drawn-line{
-  position:absolute; top:0; right:-1px; width:4px; height:var(--draw-height,0px);
-  background:
-    radial-gradient(circle at 30% 1px,rgba(38,41,48,.72) .55px,transparent 1px) 0 0/3px 5px repeat-y,
-    radial-gradient(circle at 72% 3px,rgba(38,41,48,.58) .6px,transparent 1.05px) 0 0/4px 7px repeat-y,
-    linear-gradient(90deg,transparent 0%,rgba(38,41,48,.34) 42%,rgba(38,41,48,.34) 58%,transparent 100%);
-  transform-origin:top; opacity:.78;
+  position:absolute; top:0; right:-2px; width:5px; height:var(--draw-height,0px);
+  background-image:var(--graphite-dark);
+  background-size:7px 128px; background-repeat:repeat-y;
+  transform-origin:top; opacity:1;
+}
+#scrollPencil .drawn-line::after{
+  content:""; position:absolute; right:0; bottom:0; width:100%;
+  height:var(--footer-overlap,0px); background-image:var(--graphite-light);
+  background-size:7px 128px; background-repeat:repeat-y;
 }
 #scrollPencil svg{
   position:absolute; left:9px; top:var(--pencil-y,0px); width:18px; height:58px;
@@ -1376,6 +1379,22 @@ window.HEXO3D = HEXO3D;
   const line = el.querySelector('.drawn-line');
   const pencil = el.querySelector('svg');
   const mobile = matchMedia('(max-width:760px)');
+  const footer = document.querySelector('footer.outro');
+  function makeGraphite(color){
+    const c=document.createElement('canvas'); c.width=7; c.height=128;
+    const g=c.getContext('2d');
+    for(let y=0;y<128;y+=1.1){
+      for(let k=0;k<3;k++){
+        const x=3.5+(Math.random()-.5)*1.6, py=y+(Math.random()-.5)*1.6;
+        const a=.18+Math.random()*.2, radius=.55+Math.random()*.6;
+        g.fillStyle=color.replace('ALPHA',a.toFixed(3));
+        g.beginPath(); g.arc(x,py,radius,0,Math.PI*2); g.fill();
+      }
+    }
+    return 'url("'+c.toDataURL()+'")';
+  }
+  el.style.setProperty('--graphite-dark',makeGraphite('rgba(38,41,48,ALPHA)'));
+  el.style.setProperty('--graphite-light',makeGraphite('rgba(220,224,231,ALPHA)'));
   let raf = 0;
   function update(){
     raf = 0;
@@ -1386,7 +1405,13 @@ window.HEXO3D = HEXO3D;
     const y = Math.max(0, Math.min(h - pencilH, progress * (h - pencilH)));
     pencil.style.setProperty('--pencil-y', y + 'px');
     el.style.setProperty('--pencil-y', y + 'px');
-    line.style.height = Math.max(0, y + pencilH - 10) + 'px';
+    const lineHeight=Math.max(0,y+pencilH-10);
+    line.style.height=lineHeight+'px';
+    if(footer){
+      const fr=footer.getBoundingClientRect();
+      const overlap=Math.max(0,Math.min(lineHeight,h-Math.max(0,fr.top)));
+      line.style.setProperty('--footer-overlap',overlap+'px');
+    }
     el.classList.toggle('is-ready', max > 80 && h > pencilH + 30);
   }
   function request(){ if(!raf) raf = requestAnimationFrame(update); }
