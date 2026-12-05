@@ -346,12 +346,14 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 #scrollPencil svg{
   position:absolute; left:9px; top:var(--pencil-y,0px); width:18px; height:58px;
   overflow:visible; filter:drop-shadow(0 2px 2px rgba(20,25,40,.16));
-  transform:translate(-20px,-1px) rotate(45deg); transform-origin:50% 50%;
+  transform:translate(-20px,-1px) rotate(-45deg); transform-origin:50% 50%; transition:transform .18s ease;
 }
+#scrollPencil.is-erasing svg{transform:translate(-20px,-1px) rotate(45deg)}
 @media(max-width:760px){
   #scrollPencil{right:7px; width:14px}
   #scrollPencil .drawn-line{right:0}
-  #scrollPencil svg{left:7px;width:14px;height:48px;transform:translate(-16px,-1px) rotate(45deg)}
+  #scrollPencil svg{left:7px;width:14px;height:48px;transform:translate(-16px,-1px) rotate(-45deg)}
+  #scrollPencil.is-erasing svg{transform:translate(-16px,-1px) rotate(45deg)}
 }
 @media(prefers-reduced-motion:reduce){
   #scrollPencil{transition:none}
@@ -1396,6 +1398,7 @@ window.HEXO3D = HEXO3D;
   el.style.setProperty('--graphite-dark',makeGraphite('rgba(38,41,48,ALPHA)'));
   el.style.setProperty('--graphite-light',makeGraphite('rgba(220,224,231,ALPHA)'));
   let raf = 0;
+  let lastScrollY = window.scrollY;
   function update(){
     raf = 0;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -1415,7 +1418,12 @@ window.HEXO3D = HEXO3D;
     el.classList.toggle('is-ready', max > 80 && h > pencilH + 30);
   }
   function request(){ if(!raf) raf = requestAnimationFrame(update); }
-  addEventListener('scroll', request, {passive:true});
+  addEventListener('scroll', function(){
+    const currentY = window.scrollY;
+    el.classList.toggle('is-erasing', currentY < lastScrollY);
+    lastScrollY = currentY;
+    request();
+  }, {passive:true});
   addEventListener('resize', request);
   update();
 })();
