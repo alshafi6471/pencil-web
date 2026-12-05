@@ -118,10 +118,7 @@ section{padding-block:clamp(56px,9vw,112px)}
 .roll{display:flex;gap:18px;align-items:flex-end;height:96px;border-bottom:2px solid var(--ink);position:relative;overflow:hidden;margin-top:4px}
 .shape{width:56px;height:56px;flex:none;display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--ink)}
 .shape svg{width:56px;height:56px;overflow:visible}
-.roll.go .circ{animation:rolloff 1.4s cubic-bezier(.3,.1,.5,1) forwards}
-.roll.go .hex{animation:tipover 1.1s cubic-bezier(.3,1.6,.5,1) forwards}
-@keyframes rolloff{to{transform:translateX(600px) rotate(900deg)}}
-@keyframes tipover{50%{transform:translateX(10px) rotate(30deg)}to{transform:translateX(0) rotate(0)}}
+.roll .circ,.roll .hex{will-change:transform}
 
 /* benchmark */
 .bench{display:grid;gap:14px;max-width:760px}
@@ -380,7 +377,6 @@ pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;background
           <div class="shape circ"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#C9D7E8" stroke="#1A2847" stroke-width="2"/><line x1="28" y1="4" x2="28" y2="28" stroke="#1A2847" stroke-width="2"/></svg></div>
           <div class="shape hex"><svg viewBox="0 0 56 56"><polygon points="28,2 51,15 51,41 28,54 5,41 5,15" transform="rotate(30 28 28)" fill="#F5B800" stroke="#1A2847" stroke-width="2"/></svg></div>
         </div>
-        <div><button class="btn ghost" id="push" type="button">Push both</button></div>
       </div>
       <div class="feat"><span class="k">OPEN WEIGHTS</span><div class="big">6.8 g</div><p>Every gram published. Lift the full model with two fingers.</p></div>
       <div class="feat"><span class="k">CONTEXT WINDOW</span><div class="big">56 km</div><p>Roughly the length of line one pencil can draw. After that, sharpen and keep going.</p></div>
@@ -657,12 +653,6 @@ window.HEXO3D = HEXO3D;
   const bench = [["HEXO-1 HB",98.7,true],["Ballpoint (generic)",71.2],["Crayon XL",54.0],["Fountain pen, ink sold separately",48.3],["A really sharp stick",12.9]];
   document.getElementById('benchRows').innerHTML = bench.map(([n,v,us]) =>
     `<div class="bar-row${us?' us':''}"><span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${v}%"></div></div><span class="v">${v.toFixed(1)}</span></div>`).join('');
-
-  /* anti-roll */
-  const roll = document.getElementById('roll');
-  document.getElementById('push').addEventListener('click', () => {
-    roll.classList.remove('go'); void roll.offsetWidth; roll.classList.add('go');
-  });
 
   /* bibtex copy */
   const cb = document.getElementById('copyBib');
@@ -1036,6 +1026,18 @@ window.HEXO3D = HEXO3D;
   (function loop(){
     const y = scrollY, dy = y - lastY; lastY = y; travelled += Math.abs(dy); vel += (dy - vel)*.15;
     const vh = innerHeight;
+
+    // anti-roll: scrub the circle and hexagon movement directly with scroll
+    const roll = $('roll');
+    if (roll){
+      const rr = roll.getBoundingClientRect();
+      const rp = clamp((vh*.88 - rr.top)/(vh*.58));
+      const e = 1 - Math.pow(1 - rp, 3);
+      const wobble = Math.sin(Math.PI * e);
+      const circle = roll.querySelector('.circ'), hex = roll.querySelector('.hex');
+      circle.style.transform = `translateX(${600*e}px) rotate(${900*e}deg)`;
+      hex.style.transform = `translateX(${10*wobble}px) rotate(${30*wobble}deg)`;
+    }
 
     // odometer: CSS pixels to metres at 96 dpi, against a 56 km context window
     const m = travelled*.0254/96;
