@@ -333,8 +333,12 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
 }
 #scrollPencil.is-ready{opacity:1}
 #scrollPencil .drawn-line{
-  position:absolute; top:0; right:0; width:1.5px; height:var(--draw-height,0px);
-  background:var(--ink,#17213a); transform-origin:top; opacity:.62;
+  position:absolute; top:0; right:-1px; width:4px; height:var(--draw-height,0px);
+  background:
+    radial-gradient(circle at 30% 1px,rgba(38,41,48,.72) .55px,transparent 1px) 0 0/3px 5px repeat-y,
+    radial-gradient(circle at 72% 3px,rgba(38,41,48,.58) .6px,transparent 1.05px) 0 0/4px 7px repeat-y,
+    linear-gradient(90deg,transparent 0%,rgba(38,41,48,.34) 42%,rgba(38,41,48,.34) 58%,transparent 100%);
+  transform-origin:top; opacity:.78;
 }
 #scrollPencil svg{
   position:absolute; left:9px; top:var(--pencil-y,0px); width:18px; height:58px;
