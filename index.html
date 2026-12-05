@@ -30,8 +30,17 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{
+  scroll-behavior:smooth;
+  margin:0;
+  width:100%;
+  max-width:100%;
+  background:var(--paper);
+}
 body{
+  margin:0;
+  width:100%;
+  max-width:100%;
   background-color:var(--paper);
   background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);
   color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
