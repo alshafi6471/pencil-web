@@ -194,8 +194,6 @@ pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;background
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:#9AA4BB;border-top:1px solid #34446A;padding-top:22px}
 
 /* ================= MOTION ================= */
-/* scroll progress line across the top */
-#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 
 /* magnetic buttons */
 .btn{transform:translate(var(--mx,0px),calc(var(--my,0px) + var(--lift,0px)));transition:transform .4s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
@@ -378,7 +376,6 @@ html::-webkit-scrollbar{display:none;width:0;height:0}
   </div>
 </div>
 
-<canvas id="trail" aria-hidden="true"></canvas>
 <div class="odo" aria-hidden="true">Paper scrolled: <b id="odoVal">0.00 m</b><br><span>= <span id="odoPct">0.00000%</span> of one HEXO context window</span></div>
 <div class="doodles" id="doodles" aria-hidden="true"></div>
 
@@ -1040,25 +1037,7 @@ window.HEXO3D = HEXO3D;
     el.addEventListener('pointerleave', () => el.style.transform = '');
   });
 
-  // graphite cursor trail
-  const c = document.getElementById('trail'), g = c.getContext('2d'); let pts = [];
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1); c.width = innerWidth*d; c.height = innerHeight*d; g.setTransform(d,0,0,d,0,0); };
-  size(); addEventListener('resize', size);
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || (e.target.closest && e.target.closest('.pad-box, #stage, .outro'))) return;
-    pts.push({x:e.clientX, y:e.clientY, t:performance.now()});
-  }, {passive:true});
-  (function draw(){
-    const now = performance.now(); pts = pts.filter(p => now - p.t < 650);
-    g.clearRect(0, 0, innerWidth, innerHeight); g.lineCap = 'round';
-    for (let i = 1; i < pts.length; i++){
-      const a = pts[i-1], b = pts[i]; if (b.t - a.t > 90) continue;
-      const life = 1 - (now - b.t)/650;
-      g.strokeStyle = `rgba(38,41,48,${.5*life})`; g.lineWidth = .5 + 1.8*life;
-      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-    }
-    requestAnimationFrame(draw);
-  })();
+
 })();
 </script>
 <script>
