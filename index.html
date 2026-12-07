@@ -1429,6 +1429,8 @@ window.HEXO3D = HEXO3D;
     pencil.style.setProperty('--pencil-y', y + 'px');
     el.style.setProperty('--pencil-y', y + 'px');
     pencil.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    // At the very top, reset to the normal tip-first position.
+    if(progress <= 0.001) el.classList.remove('is-erasing');
     const lineHeight=Math.max(0,y+pencilH-10);
     line.style.height=lineHeight+'px';
     if(footer){
